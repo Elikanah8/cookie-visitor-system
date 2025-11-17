@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Visitor Tracking System</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f5f5f5;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 500px;
+            margin: 50px auto;
+            background-color: white;
+            padding: 30px;
+            border: 1px solid #ddd;
+        }
+
+        h1 {
+            color: #333;
+            font-size: 24px;
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            font-size: 14px;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: #666;
+            color: white;
+            border: none;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 15px;
+        }
+
+        button:hover {
+            background-color: #555;
+        }
+
+        .info-box {
+            background-color: #f9f9f9;
+            padding: 15px;
+            border-left: 3px solid #666;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container" id="mainContainer"></div>
+
+    <script>
+        function setCookie(name, value, days) {
+            const date = new Date();
+            date.setTime(date.getTime() + (days * 24 * 60 * 60 * 1000));
+            document.cookie = name + "=" + value + ";expires=" + date.toUTCString() + ";path=/";
+        }
+
+        function getCookie(name) {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.startsWith(name + "=")) {
+                    return cookie.substring(name.length + 1);
+                }
+            }
+            return null;
+        }
+
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleDateString() + " at " + date.toLocaleTimeString();
+        }
+
+        function initialize() {
+            const container = document.getElementById('mainContainer');
+            const visitorName = getCookie('visitorName');
+            const lastVisit = getCookie('lastVisit');
+
+            if (visitorName) {
+                container.innerHTML = `
+                    <h1>Welcome Back</h1>
+                    <p>Hello, ${visitorName}</p>
+                    <div class="info-box">
+                        <strong>Last Visit:</strong><br>
+                        ${formatDate(lastVisit)}
+                    </div>
+                `;
+                setCookie('lastVisit', new Date().toISOString(), 365);
+            } else {
+                container.innerHTML = `
+                    <h1>Visitor Information</h1>
+                    <form id="nameForm">
+                        <label for="name">Please enter your name:</label>
+                        <input type="text" id="name" required>
+                        <button type="submit">Submit</button>
+                    </form>
+                `;
+
+                document.getElementById('nameForm').onsubmit = function(e) {
+                    e.preventDefault();
+                    const name = document.getElementById('name').value.trim();
+                    
+                    if (name) {
+                        setCookie('visitorName', name, 365);
+                        setCookie('lastVisit', new Date().toISOString(), 365);
+                        
+                        container.innerHTML = `
+                            <h1>Welcome</h1>
+                            <p>Hello, ${name}</p>
+                            <div class="info-box">
+                                Your name has been saved. Refresh this page to see your last visit date.
+                            </div>
+                        `;
+                    }
+                };
+            }
+        }
+
+        initialize();
+    </script>
+</body>
+</html>
